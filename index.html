@@ -9,8 +9,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.7.0/vue.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/buefy/0.9.23/buefy.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.3.4/axios.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
-    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+   <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
 </head>
 
 <body>
@@ -32,13 +35,40 @@
                         </div>
                         <div class="card-content">
                             <div class="content">
-                                <ul>
-                                    <li>Mỗi khách hàng được nhận tối đa 03 mã mỗi ngày</li>
-                                    <li>Áp dụng 01 mã duy nhất / mỗi đơn hàng, mã có tác dụng với món Cafe đen đá / Cafe sữa đá / Cafe đen nóng / Cafe sữa nóng size M</li>
-                                    <li>Không áp dụng đồng thời với các ưu đãi khác</li>
-                                    <li>Mã đã nhận chỉ có giá trị sử dụng trong ngày</li>
-                                    <li>Không áp dụng tại các cửa hàng Guta Express</li>
-                                </ul>
+                                <div class="stores-updating" v-if="stores.length === 0">
+                                    <img src="./images/updating.png" alt="">
+                                    <div>Guta đang cập nhật dữ liệu của các cửa hàng</div>
+                                </div>
+                                <div class="store-list" v-else>
+                                     <div class="store" v-for="(store, index) in stores" :key="index" @click="goToStore(store.id)">
+                                        <div class="store-img">
+                                            <img :src="store.small_image_url" alt="">
+                                            <div class="promo-quatity">
+                                                <i class="fas fa-percent"></i>
+                                                {{ store.promotions.total }} ưu đãi
+                                            </div>
+                                        </div>
+                                        <div class="store-detail">
+                                            <div class="store-name">
+                                                {{ store.name }}
+                                            </div>
+                                            <div class="expiration-date">
+                                                Ngày kết thúc: 19/04/2028
+                                            </div>
+                                            <div class="store-status" :style="{color: checkStatus(store.operation).color}">
+                                                <i :class="checkStatus(store.operation).icon"></i>
+                                                <div v-if="checkStatus(store.operation).isActive || store.operation.store_status == 'overtime'">{{ checkStatus(store.operation).name }} </div>
+                                                <div v-else>{{ checkStatus(store.operation).name + ' ' + checkStatus(store.operation).time + ' ' + checkStatus(store.operation).date }}</div>
+                                            </div>
+                                            <div class="promo-group">
+                                                <div class="ticket-bg" :style="{backgroundColor: coupon.includes('Giảm')? '#ec524e':'#4caf50'}" v-for="(coupon, index) in getPromoShortName(store)" :key="index">
+                                                    {{ coupon }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            
                             </div>
                         </div>
                     </b-collapse>
@@ -82,12 +112,14 @@
                 result: null,
                 isLoading: false,
                 showCouponModal: false,
-                showEndDatePopup: false
+                showEndDatePopup: false,
+                stores: []
             }
         },
         mounted() {
             this.sdkInit();
             this.showEndDatePopup = false
+            this.getStores()
             // this.onReceivedUserInfo(
             //     {
             //         detail: JSON.stringify({
@@ -98,6 +130,389 @@
             // )
         },
         methods: {
+            getStores() {
+                let test = [
+                    {
+                        "id": 282,
+                        "code": "203.595LVT",
+                        "type": 0,
+                        "accountant_code": "203.595LVT",
+                        "name": "GUTA CAFE  - 595 Lê Văn Thọ ád ádd aaaa ssss",
+                        "alias": "guta-cafe-595-le-van-tho",
+                        "description": null,
+                        "is_active": 1,
+                        "address": "595 Đ. Lê Văn Thọ, Phường 15, Gò Vấp, Hồ Chí Minh, Việt Nam",
+                        "public": 1,
+                        "small_image": 40,
+                        "cover_image": 39,
+                        "pos": "10.8538147,106.6559276",
+                        "coordinate": "{\"lat\":10.8538147,\"lng\":106.6559276}",
+                        "store_hotline": "0964 777 536",
+                        "short_address": "595 Đ. Lê Văn Thọ, Gò Vấp",
+                        "like_count": 0,
+                        "brand_id": 1,
+                        "location_id": 1,
+                        "use_pos": 1,
+                        "can_delivery": 1,
+                        "can_pickup": 1,
+                        "use_cashback": 1,
+                        "use_loyalty": 1,
+                        "use_wallet": 1,
+                        "enable_inventory": false,
+                        "enable_cashflow": false,
+                        "auto_tax_invoice": 0,
+                        "time_close": null,
+                        "services": null,
+                        "app_services": null,
+                        "status": "available",
+                        "created_by": null,
+                        "created_at": "2025-03-16T14:07:36.000000Z",
+                        "updated_at": "2025-05-05T09:20:48.000000Z",
+                        "promotion": null,
+                        "halfhour_order_count": 0,
+                        "recent_user_ids": null,
+                        "qr_code": null,
+                        "email": null,
+                        "momo_id": "gt595lvt",
+                        "operation": {
+                            "store_status": "open",
+                            "avail_time": "2025-10-15 09:45",
+                            "close_time": "22:00",
+                            "time_now": "2025-10-15 09:45:45"
+                        },
+                        "promotions": {
+                            "permanent_promotion": null,
+                            "freeship": {
+                                "discount_value": 3,
+                                "best_coupon": {
+                                    "name": "FREESHIP 3km đơn từ 60K",
+                                    "code": "FRESSHIP3KM",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "0",
+                                    "freeship": 0
+                                }
+                            },
+                            "percent_discount": {
+                                "discount_value": "30",
+                                "best_coupon": {
+                                    "name": "Giảm 30% cho đơn từ 200K",
+                                    "code": "TIECTO",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "30",
+                                    "freeship": 0
+                                }
+                            },
+                            "fixed_discount": null,
+                            "money_discount": {
+                                "discount_value": "60000",
+                                "best_coupon": {
+                                    "name": "Giảm 60K đơn từ 150K",
+                                    "code": "DONGMOIVUI60",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "60000",
+                                    "freeship": 0
+                                }
+                            },
+                            "total": 5
+                        },
+                        "delivery_rules": {
+                            "deliverer_ids": [
+                                1,
+                                2,
+                                3
+                            ],
+                            "max_code_allow": 500000,
+                            "max_distance": 8000,
+                            "min_order": 30000,
+                            "service_type": 2
+                        },
+                        "is_suggested": true,
+                        "suggested_text": "Ưu đãi kép - Giảm giá món và giảm coupon",
+                        "suggested_area": [
+                            1
+                        ],
+                        "suggested_radius": 1000,
+                        "status_sort": 1,
+                        "image_url": "https://images.guta.asia/public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                        "small_image_url": "https://images.guta.asia/public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                        "image": {
+                            "id": 39,
+                            "origin_id": null,
+                            "file_name": null,
+                            "staff_id": 0,
+                            "ref_id": 0,
+                            "ref_type": null,
+                            "file_type": null,
+                            "file_size": null,
+                            "dimensions": null,
+                            "path": "public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "thumb": "public/images/thumb/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "created_at": "2021-07-12T06:40:42.000000Z",
+                            "updated_at": "2022-05-23T16:16:00.000000Z",
+                            "storage": 2,
+                            "is_item_image": 0,
+                            "path_url": "https://images.guta.asia/public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "thumb_url": "https://images.guta.asia/public/images/thumb/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg"
+                        },
+                        "small_image_detail": {
+                            "id": 40,
+                            "origin_id": null,
+                            "file_name": null,
+                            "staff_id": 0,
+                            "ref_id": 0,
+                            "ref_type": null,
+                            "file_type": null,
+                            "file_size": null,
+                            "dimensions": null,
+                            "path": "public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "thumb": "public/images/thumb/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "created_at": "2021-07-12T06:40:47.000000Z",
+                            "updated_at": "2022-05-23T16:16:00.000000Z",
+                            "storage": 2,
+                            "is_item_image": 0,
+                            "path_url": "https://images.guta.asia/public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "thumb_url": "https://images.guta.asia/public/images/thumb/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg"
+                        }
+                    },
+                    {
+                        "id": 101,
+                        "code": "012.2-4ÐS2",
+                        "type": 0,
+                        "accountant_code": "012.2-4ÐS2",
+                        "name": "GUTA CAFE - BÌNH TÂN",
+                        "alias": "guta-cafe-binh-tan",
+                        "description": null,
+                        "is_active": 1,
+                        "address": "2 Đ. số 2, An Lạc A, Bình Tân, Thành phố Hồ Chí Minh, Việt Nam",
+                        "public": 1,
+                        "small_image": 40,
+                        "cover_image": 39,
+                        "pos": "10.7484433,106.6212418",
+                        "coordinate": "{\"lat\":10.7484433,\"lng\":106.6212418}",
+                        "store_hotline": "0968777645",
+                        "short_address": "2 Đ. số 2, Bình Tân",
+                        "like_count": 0,
+                        "brand_id": 1,
+                        "location_id": 1,
+                        "use_pos": 1,
+                        "can_delivery": 1,
+                        "can_pickup": 1,
+                        "use_cashback": 1,
+                        "use_loyalty": 1,
+                        "use_wallet": 1,
+                        "enable_inventory": false,
+                        "enable_cashflow": false,
+                        "auto_tax_invoice": 1,
+                        "time_close": null,
+                        "services": null,
+                        "app_services": null,
+                        "status": "available",
+                        "created_by": null,
+                        "created_at": "2022-03-22T07:22:33.000000Z",
+                        "updated_at": "2025-05-29T15:36:33.000000Z",
+                        "promotion": null,
+                        "halfhour_order_count": 0,
+                        "recent_user_ids": null,
+                        "qr_code": null,
+                        "email": "guta.2bt@gutacafe.com",
+                        "momo_id": "gt_2_4ds2",
+                        "operation": {
+                            "store_status": "open",
+                            "avail_time": "2025-10-15 09:45",
+                            "close_time": "18:00",
+                            "time_now": "2025-10-15 09:45:45"
+                        },
+                        "promotions": {
+                            "permanent_promotion": null,
+                            "freeship": {
+                                "discount_value": 3,
+                                "best_coupon": {
+                                    "name": "FREESHIP 3km đơn từ 60K",
+                                    "code": "FRESSHIP3KM",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "0",
+                                    "freeship": 0
+                                }
+                            },
+                            "percent_discount": {
+                                "discount_value": "30",
+                                "best_coupon": {
+                                    "name": "Giảm 30% cho đơn từ 200K",
+                                    "code": "TIECTO",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "30",
+                                    "freeship": 0
+                                }
+                            },
+                            "fixed_discount": null,
+                            "money_discount": {
+                                "discount_value": "60000",
+                                "best_coupon": {
+                                    "name": "Giảm 60K đơn từ 150K",
+                                    "code": "DONGMOIVUI60",
+                                    "expire_at": "2025-12-30 23:59:59",
+                                    "discount": "60000",
+                                    "freeship": 0
+                                }
+                            },
+                            "total": 5
+                        },
+                        "delivery_rules": {
+                            "deliverer_ids": [
+                                1,
+                                2,
+                                3
+                            ],
+                            "max_code_allow": 500000,
+                            "max_distance": 8000,
+                            "min_order": 30000,
+                            "service_type": 2
+                        },
+                        "is_suggested": false,
+                        "status_sort": 1,
+                        "image_url": "https://images.guta.asia/public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                        "small_image_url": "https://images.guta.asia/public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                        "image": {
+                            "id": 39,
+                            "origin_id": null,
+                            "file_name": null,
+                            "staff_id": 0,
+                            "ref_id": 0,
+                            "ref_type": null,
+                            "file_type": null,
+                            "file_size": null,
+                            "dimensions": null,
+                            "path": "public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "thumb": "public/images/thumb/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "created_at": "2021-07-12T06:40:42.000000Z",
+                            "updated_at": "2022-05-23T16:16:00.000000Z",
+                            "storage": 2,
+                            "is_item_image": 0,
+                            "path_url": "https://images.guta.asia/public/images/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg",
+                            "thumb_url": "https://images.guta.asia/public/images/thumb/u7ZKIQHLRmas7qFJfskg94MFsgf6UVFEOpqrmOcC.jpeg"
+                        },
+                        "small_image_detail": {
+                            "id": 40,
+                            "origin_id": null,
+                            "file_name": null,
+                            "staff_id": 0,
+                            "ref_id": 0,
+                            "ref_type": null,
+                            "file_type": null,
+                            "file_size": null,
+                            "dimensions": null,
+                            "path": "public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "thumb": "public/images/thumb/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "created_at": "2021-07-12T06:40:47.000000Z",
+                            "updated_at": "2022-05-23T16:16:00.000000Z",
+                            "storage": 2,
+                            "is_item_image": 0,
+                            "path_url": "https://images.guta.asia/public/images/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg",
+                            "thumb_url": "https://images.guta.asia/public/images/thumb/r2nYy4MNQ3bd9vLhNOyjsXxy62b3RXCkaw8FcB9z.jpeg"
+                        }
+                    }
+                ]
+                this.stores = test
+            },
+            goToStore(storeId) {
+                console.log('go to')
+            },
+            getPromoShortName(e) {
+                let promotionsShortName = []
+                if(e.promotions) {
+                    if(e.promotions["money_discount"]) {
+                        promotionsShortName.push(`Giảm ${parseInt(e.promotions["money_discount"].discount_value)/1000}K`)
+                    }
+                    if(e.promotions["fixed_discount"]) {
+                        promotionsShortName.push(`Giảm ${parseInt(e.promotions["fixed_discount"].discount_value)/1000}K`)
+                    }
+                    if(e.promotions["percent_discount"]) {
+                        promotionsShortName.push(`Giảm ${e.promotions["percent_discount"].discount_value}%`)
+                    }
+                    if(e.promotions["freeship"]) {
+                        promotionsShortName.push(`Freeship ${e.promotions["freeship"].discount_value}km`)
+                    }
+                }
+                return promotionsShortName
+            },
+            checkStatus(e) {
+                let date = `Ngày ${moment(e.avail_time).format('DD/MM')}`
+                let time = moment(e.avail_time).format('HH:mm') 
+                switch(e.store_status) {
+                    case "open":
+                        return {
+                            name: "Đang mở cửa",
+                            overlayName: "",
+                            color: "#00CC00",
+                            icon: "far fa-check-circle",
+                            isActive: true,
+                            time: time,
+                            date: date
+                        }
+                    case "overtime":
+                        return {
+                            name: "Đang đóng cửa",
+                            overlayName: "Mở cửa",
+                            popupName: "Cửa hàng đang đóng cửa",
+                            script: `Cửa hàng sẽ mở cửa lại vào ${time} ${date}. Bạn vẫn có thể đặt trước.`,
+                            image: overtimeImg,
+                            color: "#666666",
+                            icon: "fas fa-info-circle",
+                            isActive: false,
+                            time: time,
+                            date: date
+                        }
+                    case "busy":
+                        return {
+                            name: "Bận đến",
+                            overlayName: "Bận đến",
+                            popupName: "Cửa hàng đang bận",
+                            script: `Cửa hàng đang bận đến ${time} ${date}. Bạn vẫn có thể đặt trước.`,
+                            image: busyImg,
+                            color: "#666666",
+                            icon: "fas fa-info-circle",
+                            isActive: false,
+                            time: time,
+                            date: date
+                        }
+                    case "temp_closed":
+                        return {
+                            name: `Đóng đến`,
+                            overlayName: "Đóng đến",
+                            popupName: "Đang tạm đóng cửa",
+                            script: `Cửa hàng sẽ hoạt động lại vào ${time} ${date}. Bạn vẫn có thể đặt trước.`,
+                            image: tempClosedImg,
+                            color: "#FF0000",
+                            icon: "fas fa-info-circle",
+                            isActive: false,
+                            time: time,
+                            date: date
+                        }
+                    case "closed":
+                        return {
+                            name: "Đã ngừng hoạt động",
+                            overlayName: "Đã ngừng hoạt động",
+                            popupName: "Cửa hàng đã ngừng hoạt động",
+                            script: 'Rất tiếc, cửa hàng này đã ngừng hoạt động. Điều này có thể là tạm thời',
+                            image: tempClosedImg,
+                            color: "#666666",
+                            icon: "fas fa-info-circle",
+                            isActive: false,
+                            time: '',
+                            date: ''
+                        }
+                    default: 
+                        return {
+                            name: "Đang đóng cửa",
+                            popupName: "Đang đóng cửa",
+                            color: "#666666",
+                            icon: "fas fa-info-circle",
+                            isActive: false,
+                            time: time,
+                            date: date
+                        }
+                }
+            },
             sdkInit() {
                 window.addEventListener("flutterInAppWebViewPlatformReady", (event) => {
                     this.isCimiReady = true;
@@ -175,70 +590,6 @@
                 }
                 return compareVersionNumbers(this.appVersion, '1.14.0')  >= 0;
             },
-            getResult() {
-                // let isValidAppVersion = this.checkAppVersion();
-                // if (!isValidAppVersion) {
-                //     this.$buefy.toast.open({
-                //         duration: 3000,
-                //         message: `Bản phải cập nhật ứng dụng để tham gia chương trình ${this.appVersion}` ,
-                //         position: 'is-top',
-                //         type: 'is-danger'
-                //     })
-                //     return
-                // }
-                if (!this.userId || !this.userPhone) {
-                    this.$buefy.toast.open({
-                        duration: 3000,
-                        message: 'Vui lòng đăng ký hoặc đăng nhập để tham gia',
-                        position: 'is-top',
-                        type: 'is-danger'
-                    })
-                    window.$cimiSDK.openLoginModal();
-                    return
-                }
-                let data = {
-                    scheme_code: SCHEMECODE,
-                    user_id: this.userId,
-                    user_phone: this.userPhone,
-                    is_get_coupon: true
-                }
-                this.isLoading = true;
-                let result = axios.get(ENDPOINT, {params: data })
-                result.then(res => {
-                    if (res.data.success) {
-                        window.$cimiSDK.setScreenBrightness();
-                        this.result = res.data
-                        this.couponCode = res.data.coupon
-                        this.showCouponModal = true
-                        setTimeout(() => {
-                            JsBarcode("#barcode", 'C-' + res.data.coupon, {
-                                displayValue: false
-                            });
-                            let qrCode = new QRCode('qrcode', {
-                                text: 'C-' + res.data.coupon,
-                                width: 138,
-                                height: 138,
-                            })
-                        }, 200);
-                    } else {
-                        this.$buefy.toast.open({
-                            duration: 3000,
-                            message: res.data.message || 'Có lỗi khi lấy voucher',
-                            position: 'is-top',
-                            type: 'is-danger'
-                        })
-                    }
-                }).catch((e) => {
-                    this.isLoading = false
-                }).finally(() => {
-                    this.isLoading = false
-                });
-            },
-
-            closeCouponModal() {
-                this.showCouponModal = false
-                window.$cimiSDK.resetScreenBrightness();
-            }
         }
     })
 </script>
