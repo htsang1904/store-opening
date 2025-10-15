@@ -1,0 +1,261 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+#app {
+    background: #f08e23;
+    font-family: 'Montserrat', sans-serif;
+}
+* {
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: -moz-none;
+    -o-user-select: none;
+    user-select: none;
+}
+
+p {
+    -webkit-user-select: text;
+    -khtml-user-select: text;
+    -moz-user-select: text;
+    -o-user-select: text;
+    user-select: text;
+}
+.home .home-bg {
+    text-align: center;
+    position: relative;
+}
+.home .home-bg img {
+    pointer-events: none;
+}
+.home .container {
+    background: #f08e23;
+}
+.home .get-coupon-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    width: 300px;
+    background: #3ca8f8;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    margin: 20px auto;
+    box-shadow: 0px 10px #198ae1;
+}
+.home .get-coupon-btn.disable {
+    opacity: 0.5;
+}
+.home .rules {
+    margin: 10px;
+}
+.home .rules .card-header-icon img {
+    width: 20px;
+}
+.home .rules .card-header-icon img.open {
+    transform: rotate(90deg);
+    transition: all 0.1s;
+}
+.home .rules .card-content {
+    padding: 10px;
+}
+.home .rules .card-content ul {
+    margin-left: 15px;
+    margin-top: 0;
+    font-size: 14px;
+}
+.coupon-wrapper {
+    background: #f08e23;
+    height: 100vh;
+    padding: 20px;
+}
+.coupon-wrapper .coupon-inner {
+    height: 100%;
+    border: 2px dashed #fff;
+    border-radius: 10px;
+    text-align: center;
+}
+.coupon-wrapper .coupon-inner .title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    margin-top: 20px;
+}
+.coupon-wrapper .coupon-inner .close-btn {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 0 auto;
+}
+.coupon-wrapper .coupon-inner .coupon-barcode {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    zoom: 0.8;
+}
+.coupon-wrapper .coupon-inner .coupon-barcode .coupon-code {
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    text-transform: uppercase;
+}
+.coupon-wrapper .coupon-inner .guides {
+    font-size: 13px;
+    color: #fff;
+    margin: 10px 0;
+}
+.coupon-wrapper .coupon-inner .coupon-barcode .barcode {
+    width: 100%;
+    padding: 10px;
+}
+.coupon-wrapper .coupon-inner .expirated-date {
+    margin: 10px auto;
+    text-align: center;
+    width: fit-content;
+    border: 2px solid #fff;
+    padding: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+}
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.footer {
+    padding: 20px;
+}
+.footer .content ul {
+    margin-left: 15px;
+    margin-top: 0;
+    font-size: 14px;
+}
+.footer .group-title {
+    font-weight: bold;
+    padding-bottom: 10px;
+}
+
+.animated {
+    -webkit-animation-duration: 1s;
+    animation-duration: 1s;
+    -webkit-animation-fill-mode: both;
+    animation-fill-mode: both;
+    animation-iteration-count: 3;
+    &:hover {
+        -webkit-animation-iteration-count: infinite;
+        animation-iteration-count: infinite;
+    }
+}
+  
+  
+  
+  @-webkit-keyframes tada {
+    0% {
+      -webkit-transform: scale3d(1, 1, 1);
+      transform: scale3d(1, 1, 1);
+    }
+  
+    10%, 20% {
+      -webkit-transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+      transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+    }
+  
+    30%, 50%, 70%, 90% {
+      -webkit-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+      transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+    }
+  
+    40%, 60%, 80% {
+      -webkit-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+      transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+    }
+  
+    100% {
+      -webkit-transform: scale3d(1, 1, 1);
+      transform: scale3d(1, 1, 1);
+    }
+  }
+  
+  @keyframes tada {
+    0% {
+      -webkit-transform: scale3d(1, 1, 1);
+      -ms-transform: scale3d(1, 1, 1);
+      transform: scale3d(1, 1, 1);
+    }
+  
+    10%, 20% {
+      -webkit-transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+      -ms-transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+      transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+    }
+  
+    30%, 50%, 70%, 90% {
+      -webkit-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+      -ms-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+      transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+    }
+  
+    40%, 60%, 80% {
+      -webkit-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+      -ms-transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+      transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+    }
+  
+    100% {
+      -webkit-transform: scale3d(1, 1, 1);
+      -ms-transform: scale3d(1, 1, 1);
+      transform: scale3d(1, 1, 1);
+    }
+  }
+  
+  .tada {
+    -webkit-animation-name: tada;
+    animation-name: tada;
+  }
+  #qrcode {
+    margin: 0 auto;
+    width:160px;
+    height:160px;
+    border: 2px solid #000;
+    padding: 10px;
+    background: #fff;
+}
+
+header.modal-card-head {
+    text-align: center;
+    border: none;
+    background-color: #034ab3;
+}
+header.modal-card-head .modal-card-title {
+    color: #fff;
+    font-weight: bold;
+}
+section.modal-card-body {
+    text-align: center;
+    font-size: 18px;
+}
+footer.modal-card-foot {
+    border: none;
+    background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+footer.modal-card-foot button {
+    border: none;
+    font-size: 20px;
+    background-color: #034ab3;
+    width: 100%;
+    padding: 10px 0;
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px #243d90;
+    font-weight: bold;
+}
